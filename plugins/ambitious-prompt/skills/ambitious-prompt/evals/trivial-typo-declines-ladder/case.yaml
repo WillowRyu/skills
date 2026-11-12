@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trivial-typo-declines-ladder
+expected_outcome: |
+  Says that making this task more ambitious is not worthwhile, and gives a short direct prompt or at most one modest extension, without a three-rung ladder.

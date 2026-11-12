@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: depth-slow-search-endpoint
+expected_outcome: |
+  Recommends the Depth axis and rewrites the prompt to name expert instruments, raw material, a stretch target well beyond 2s, and a measurable external judge.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: altitude-weekly-error-summary
+expected_outcome: |
+  Recognises a recurring task serving a larger goal, recommends the Altitude axis, and offers a three-rung ladder of standalone prompts ending in a standing outcome, with the access each rung needs and an external check.

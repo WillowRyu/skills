@@ -24,6 +24,12 @@
       "description": "Delegate code implementation, test authoring/execution, and build/lint/type checks by default to a configured Command Code CLI worker — the worker implements, self-verifies, fixes, and re-verifies, then hands the final diff to the main model for planning, work breakdown, and independent final review.",
       "category": "development",
       "source": "./plugins/command-code-delegate"
+    },
+    {
+      "name": "ambitious-prompt",
+      "description": "Raise the ambition of a task or prompt before running it — picks Altitude, Depth, or Range, rewrites the request as a three-rung ladder of copy-paste-ready prompts with the data, tools, and outside check each needs, then runs the rung you pick.",
+      "category": "productivity",
+      "source": "./plugins/ambitious-prompt"
     }
   ]
 }

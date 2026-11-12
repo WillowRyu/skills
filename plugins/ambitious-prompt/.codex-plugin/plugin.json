@@ -1,0 +1,39 @@
+{
+  "name": "ambitious-prompt",
+  "version": "0.1.0",
+  "description": "Raise the ambition of a task or prompt before running it: diagnose whether Altitude (outcome over task), Depth (expert methods, raw material, outside judge), or Range (other fields' methods) pays off most, rewrite the request as a three-rung ladder of copy-paste-ready prompts, and run the rung the user picks.",
+  "keywords": [
+    "prompt",
+    "prompting",
+    "ambition",
+    "altitude",
+    "depth",
+    "range",
+    "rewrite",
+    "quality"
+  ],
+  "author": {
+    "name": "WillowRyu",
+    "url": "https://github.com/WillowRyu"
+  },
+  "homepage": "https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt",
+  "repository": "https://github.com/WillowRyu/skills",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ambitious Prompt",
+    "shortDescription": "Rewrite a task as a ladder of bolder prompts, then run one",
+    "longDescription": "Raise the ambition of a task or prompt before running it. The skill finds the outcome behind the request, picks the axis that pays off most — Altitude (ask for the outcome, not the task), Depth (expert methods, raw material, an outside judge), or Range (methods from other fields) — and rewrites the request as three copy-paste-ready prompts from modest to bold, each with the data, tools, and external check it needs. The user picks a rung and the skill runs it.",
+    "developerName": "WillowRyu",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt",
+    "defaultPrompt": [
+      "Make this task more ambitious before you start: show me the ladder.",
+      "I want a deeper version of this prompt, not a bigger one."
+    ]
+  }
+}

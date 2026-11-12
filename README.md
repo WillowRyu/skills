@@ -30,7 +30,7 @@ Review and trust the plugin's hooks when Codex prompts, then start a new task. H
 
 - **Update later:** `codex plugin marketplace upgrade willow`, then `codex plugin add study-coding-mode@willow` and start a new task. Review updated hooks if prompted.
 - **Develop from a local checkout:** use `codex plugin marketplace add /absolute/path/to/skills` instead of the GitHub source, then install with the same command. For later local edits, ask Codex's `$plugin-creator` to update this plugin from the local marketplace; its update flow refreshes the version cachebuster and reinstalls the package. Start a new task afterward.
-- The Codex marketplace currently contains `study-coding-mode` and `command-code-delegate`. Install `agent-handoff` through its existing universal skill installer below; its upstream repository does not yet provide a Codex plugin manifest.
+- The Codex marketplace currently contains `study-coding-mode`, `command-code-delegate`, and `ambitious-prompt`. Install `agent-handoff` through its existing universal skill installer below; its upstream repository does not yet provide a Codex plugin manifest.
 
 ## Plugins
 
@@ -118,6 +118,45 @@ Delegates **code implementation, test authoring/execution, and build/lint/type c
 - **Worker handoff:** the worker's final report gives its status, changed files, the actual verification commands with exit codes and result summaries, evidence log paths, and unresolved items. Costs, timing, and rework are reported only when measured.
 
 **Running the worker on another PC:** the machine that executes the delegations needs its own prerequisites, none of which this skill installs — the Command Code CLI **`cmd`** installed and on `PATH`, **Node.js 22 or newer** (if a directory selects Node 20, prefix that call's `PATH` with the Node 22+ bin directory), and an authenticated Command Code account with access to the chosen model (sign in with `cmd login`). Installing this skill/plugin does **not** install the CLI, perform authentication, or copy any personal global `AGENTS.md` instructions; those live on that machine and must be set up there separately. Install the CLI through its official distribution and confirm `cmd --version` before delegating.
+
+### `ambitious-prompt`
+
+Claude Code:
+
+```
+/plugin install ambitious-prompt@willow
+```
+
+Codex: after adding the marketplace above, run `codex plugin add ambitious-prompt@willow`, then type `$` and select `ambitious-prompt:ambitious-prompt`.
+
+**Raises the ambition of a task or prompt before any work starts.** People hand a model their best guess at the steps, sized to what they believe is possible. This skill finds the outcome behind the request and rewrites it along the axis that pays off most, based on Felix Rieseberg's [How to be more ambitious](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/):
+
+- **Altitude** — ask for the outcome, not the task (*"fix this crash"* → *"keep the app crash-free"*).
+- **Depth** — do it the way a field-leading expert would: raw material, real instruments, a stretch target, and an outside judge.
+- **Range** — bring in methods from other fields, as procedures and never as role-play.
+
+The output is a **three-rung ladder** of copy-paste-ready prompts from modest to bold, each with the data, tools, and external check it needs. You pick a rung and the skill runs it. For trivial tasks it says so and does the task as asked.
+
+**How to use it:**
+
+1. Give it the task or the prompt you were about to send, in your own words: *"I was going to tell the agent 'optimize the search endpoint'. Make that prompt better."* Phrases like *"make this more ambitious"*, *"improve this prompt"*, or *"I want a deeper version of this, not a bigger one"* trigger it; in Claude Code you can also call `/ambitious-prompt <task>`, and in Codex select it with `$`.
+2. It replies with the outcome it inferred, the axis it recommends, and three rungs. Each rung is a full prompt with a `Needs` line (data, tools, access) and a `Judge` line (the external check).
+3. Pick a rung. Say *"run rung 2"* to have it done in the same session, or paste the prompt into a fresh session or another agent. Fill in the `<...>` placeholders first; the more of the context you give up front (stack, where the data lives, who reads the result), the fewer placeholders you get.
+
+**Which axis fits:**
+
+| Axis | Good fit | Poor fit |
+| --- | --- | --- |
+| Altitude | Recurring work; work people hold meetings about; a task that is one step toward a larger goal | Creative work; a task that is the whole point |
+| Depth | One thing that has to be done really well and can be measured or checked | No raw material, or no way to verify the result |
+| Range | Results that have to persuade, teach, or be experienced | Narrow, mechanical tasks |
+
+**Good to know:**
+
+- Higher rungs cost more time and tokens and usually need more access (raw data, the ability to run code, tracing, staging). The skill lists these and leaves the choice of rung to you.
+- A bolder prompt widens what the work covers. It does not widen what the agent may change without asking; hard-to-undo or outward-facing actions still need your go-ahead.
+- Stretch targets are reported as measured. A target that was not reached is reported as not reached.
+- The test cases under `plugins/ambitious-prompt/skills/ambitious-prompt/evals/` cover one Altitude, one Depth, one Range, and one trivial task. With Claude Code v2.1.269 or later, run them from the skill directory with `claude plugin eval . --allow-tools Write,Edit,Bash` (these are billed model runs).
 
 ## Adding a new skill
 
