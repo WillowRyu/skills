@@ -1,0 +1,5 @@
+{
+  "name": "ambitious-prompt",
+  "version": "0.1.0",
+  "description": "Raise the ambition of a task or prompt before running it: diagnose whether Altitude (outcome over task), Depth (expert methods, raw material, outside judge), or Range (other fields' methods) pays off most, rewrite the request as a three-rung ladder of copy-paste-ready prompts, and run the rung the user picks."
+}

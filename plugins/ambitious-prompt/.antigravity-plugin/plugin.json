@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ambitious-prompt",
+  "displayName": "Ambitious Prompt",
+  "version": "0.1.0",
+  "description": "Raise the ambition of a task or prompt before running it. Rewrites requests into a three-rung ladder along Altitude, Depth, or Range, then runs your pick.",
+  "suggestedPrompts": [
+    "Make this task more ambitious before you start: show me the ladder.",
+    "I want a deeper version of this prompt, not a bigger one.",
+    "Rewrite this request using methods from other fields, not role-play."
+  ],
+  "author": {
+    "name": "WillowRyu",
+    "url": "https://github.com/WillowRyu"
+  },
+  "homepage": "https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt",
+  "repository": "https://github.com/WillowRyu/skills",
+  "license": "MIT",
+  "keywords": [
+    "prompt",
+    "prompting",
+    "ambition",
+    "altitude",
+    "depth",
+    "range",
+    "rewrite",
+    "quality"
+  ]
+}

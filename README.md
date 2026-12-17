@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-A collection of WillowRyu's skills and workflows for **Claude Code and Codex**. Each plugin is independently installable; see the host-specific instructions below.
+A collection of WillowRyu's skills and workflows for **Claude Code, Codex, Antigravity (App / IDE / CLI), Gemini CLI**, and other [Agent Skills](https://agentskills.io)-compatible tools. Each plugin is independently installable; see the host-specific instructions below.
 
 ## Install
 
@@ -31,6 +31,54 @@ Review and trust the plugin's hooks when Codex prompts, then start a new task. H
 - **Update later:** `codex plugin marketplace upgrade willow`, then `codex plugin add study-coding-mode@willow` and start a new task. Review updated hooks if prompted.
 - **Develop from a local checkout:** use `codex plugin marketplace add /absolute/path/to/skills` instead of the GitHub source, then install with the same command. For later local edits, ask Codex's `$plugin-creator` to update this plugin from the local marketplace; its update flow refreshes the version cachebuster and reinstalls the package. Start a new task afterward.
 - The Codex marketplace currently contains `study-coding-mode`, `command-code-delegate`, and `ambitious-prompt`. Install `agent-handoff` through its existing universal skill installer below; its upstream repository does not yet provide a Codex plugin manifest.
+
+### Antigravity (App / IDE / CLI)
+
+Currently `ambitious-prompt` ships a native Antigravity manifest (`.antigravity-plugin/plugin.json`).
+
+With the **Antigravity CLI (`agy`)**, install directly from GitHub or a local checkout (plugins installed into `~/.gemini/config/plugins/` sync automatically with the Antigravity App and Antigravity IDE):
+
+```bash
+agy plugin install https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt
+```
+
+From a local checkout (or inside an interactive `agy` session via `/plugin install /absolute/path/to/skills/plugins/ambitious-prompt`):
+
+```bash
+agy plugin install ./plugins/ambitious-prompt
+```
+
+Without `agy` (Antigravity App or Antigravity IDE only), either install the skill via the universal Agent Skills CLI below, or copy `plugins/ambitious-prompt` into `~/.gemini/config/plugins/ambitious-prompt` (global) or `<project>/.agents/plugins/ambitious-prompt` (workspace).
+
+### Gemini CLI
+
+Install an individual skill directly from GitHub (defaults to user scope `~/.gemini/skills/`; add `--scope workspace` for the current project only):
+
+```bash
+gemini skills install https://github.com/WillowRyu/skills.git --path plugins/ambitious-prompt/skills/ambitious-prompt
+```
+
+`ambitious-prompt` also ships `gemini-extension.json`, so from a local checkout you can install or link it as a Gemini CLI extension:
+
+```bash
+gemini extensions install ./plugins/ambitious-prompt
+# or symlink for live local development:
+gemini extensions link ./plugins/ambitious-prompt
+```
+
+Inside an interactive session, run `/skills list` to confirm discovery and `/skills reload` after local edits.
+
+### Other coding agents & models
+
+- **Any Agent Skills-compatible coding agent** (Cursor, Windsurf, GitHub Copilot, OpenCode, Cline, Roo Code, plus Antigravity and Gemini CLI):
+  ```bash
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g
+  # or install to all detected/configured agents at once:
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g -a '*'
+  ```
+  You can also copy `plugins/<name>/skills/<name>/` manually into `~/.agents/skills/<name>/` (global) or `<project>/.agents/skills/<name>/` (workspace).
+- **Web chats, APIs, and any other LLM** (ChatGPT, Claude.ai, Gemini web, DeepSeek, local models, etc.):
+  Pure-instruction skills such as [`ambitious-prompt`](plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md) require no scripts, hooks, or host-specific APIs. Copy the Markdown body below the `---` YAML frontmatter into your system prompt, Custom Instructions, ChatGPT Custom GPT / Project, Claude Project, or Gemini Gem — or paste it directly into a conversation ahead of your draft task or prompt. When no local repo or tool access is available, it still produces the three-rung ladder with `Needs` and `Judge` so you can paste the chosen rung into any agent or run it yourself.
 
 ## Plugins
 
@@ -121,13 +169,26 @@ Delegates **code implementation, test authoring/execution, and build/lint/type c
 
 ### `ambitious-prompt`
 
-Claude Code:
-
-```
-/plugin install ambitious-prompt@willow
-```
-
-Codex: after adding the marketplace above, run `codex plugin add ambitious-prompt@willow`, then type `$` and select `ambitious-prompt:ambitious-prompt`.
+- **Claude Code:**
+  ```
+  /plugin install ambitious-prompt@willow
+  ```
+- **Codex:** after adding the marketplace above, run `codex plugin add ambitious-prompt@willow`, then type `$` and select `ambitious-prompt:ambitious-prompt`.
+- **Antigravity (App / IDE / CLI):**
+  ```bash
+  agy plugin install https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt
+  ```
+  Or copy `plugins/ambitious-prompt` into `~/.gemini/config/plugins/ambitious-prompt` (global) or `.agents/plugins/ambitious-prompt` (workspace), or install as a skill via `npx skills`.
+- **Gemini CLI:**
+  ```bash
+  gemini skills install https://github.com/WillowRyu/skills.git --path plugins/ambitious-prompt/skills/ambitious-prompt
+  ```
+  Or from a local checkout: `gemini extensions install ./plugins/ambitious-prompt` (or `gemini extensions link ./plugins/ambitious-prompt`).
+- **Other coding agents (Cursor, Windsurf, Copilot, OpenCode, etc.):**
+  ```bash
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g
+  ```
+- **Any other LLM (ChatGPT, Claude.ai, Gemini web, DeepSeek, local LLMs, API):** paste the body of [`plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md`](plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md) (below the `---` frontmatter) into your system prompt, Project/Gem instructions, or directly into a chat before your draft prompt.
 
 **Raises the ambition of a task or prompt before any work starts.** People hand a model their best guess at the steps, sized to what they believe is possible. This skill finds the outcome behind the request and rewrites it along the axis that pays off most, based on Felix Rieseberg's [How to be more ambitious](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/):
 
@@ -139,7 +200,7 @@ The output is a **three-rung ladder** of copy-paste-ready prompts from modest to
 
 **How to use it:**
 
-1. Give it the task or the prompt you were about to send, in your own words: *"I was going to tell the agent 'optimize the search endpoint'. Make that prompt better."* Phrases like *"make this more ambitious"*, *"improve this prompt"*, or *"I want a deeper version of this, not a bigger one"* trigger it; in Claude Code you can also call `/ambitious-prompt <task>`, and in Codex select it with `$`.
+1. Give it the task or the prompt you were about to send, in your own words: *"I was going to tell the agent 'optimize the search endpoint'. Make that prompt better."* Phrases like *"make this more ambitious"*, *"improve this prompt"*, or *"I want a deeper version of this, not a bigger one"* trigger it across Claude Code, Codex, Antigravity, Gemini CLI, and other Agent Skills hosts. You can also invoke it explicitly with `/ambitious-prompt <task>` in Claude Code and Antigravity (App / CLI), or select it with `$` in Codex. In web chats or APIs without a skill loader, paste the `SKILL.md` body before your draft prompt.
 2. It replies with the outcome it inferred, the axis it recommends, and three rungs. Each rung is a full prompt with a `Needs` line (data, tools, access) and a `Judge` line (the external check).
 3. Pick a rung. Say *"run rung 2"* to have it done in the same session, or paste the prompt into a fresh session or another agent. Fill in the `<...>` placeholders first; the more of the context you give up front (stack, where the data lives, who reads the result), the fewer placeholders you get.
 
@@ -168,9 +229,11 @@ Each skill ships as its own installable plugin under `plugins/`.
    mv plugins/<name>/skills/skill-name plugins/<name>/skills/<name>
    ```
 2. Edit `plugins/<name>/skills/<name>/SKILL.md` — set `name:` and `description:` (include trigger phrasing) and write the body.
-3. Edit **both** manifests copied from the template:
+3. Edit the manifests copied from the template:
    - `.claude-plugin/plugin.json`: set `name`, `description`, `homepage`, and `skills` (`["./skills/<name>"]`).
    - `.codex-plugin/plugin.json`: use the same name and version, set the metadata and `interface` presentation fields, and keep `skills` as `"./skills/"`.
+   - `.antigravity-plugin/plugin.json`: use the same `name` and `version`, set `displayName`, `description`, `suggestedPrompts`, and `homepage` (Antigravity auto-discovers `skills/`).
+   - `gemini-extension.json`: use the same `name`, `version`, and `description` (Gemini CLI auto-discovers `skills/`).
 4. Register it in `.claude-plugin/marketplace.json` under `plugins`:
    ```json
    { "name": "<name>", "description": "<one-line>", "category": "<category>", "source": "./plugins/<name>" }
@@ -192,10 +255,10 @@ A plugin can bundle Claude **commands** (`commands/`) and shared **hooks** (`hoo
 ## Development checks
 
 ```bash
-node --test tests/study-coding-mode.test.js
+node --test tests/*.test.js
 ```
 
-This checks real marker changes and the reminder's input/output for both hosts, using temporary projects. After installing the plugin, also smoke-test `on`, `senior`, `status`, a normal follow-up prompt, context compaction followed by another prompt, and `off` in a disposable project. Confirm that `status` does not enable the mode and that the selected level survives reloading the skill.
+This checks manifest consistency and schema constraints (including Antigravity and Gemini CLI manifests and `SKILL.md` frontmatter bounds) alongside real marker changes and reminder input/output for `study-coding-mode` using temporary projects. If you have `agy` installed, you can also run `agy plugin validate ./plugins/<name>` on plugins with `.antigravity-plugin/plugin.json`. After installing `study-coding-mode`, smoke-test `on`, `senior`, `status`, a normal follow-up prompt, context compaction followed by another prompt, and `off` in a disposable project. Confirm that `status` does not enable the mode and that the selected level survives reloading the skill.
 
 ## License
 

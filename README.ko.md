@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-**Claude Code와 Codex**에서 사용하는 WillowRyu의 스킬·워크플로 모음입니다. 각 플러그인을 개별 설치할 수 있으며, 도구별 설치 방법은 아래와 같습니다.
+**Claude Code, Codex, Antigravity(App / IDE / CLI), Gemini CLI** 및 [Agent Skills](https://agentskills.io) 호환 도구에서 사용하는 WillowRyu의 스킬·워크플로 모음입니다. 각 플러그인을 개별 설치할 수 있으며, 도구별 설치 방법은 아래와 같습니다.
 
 ## 설치
 
@@ -31,6 +31,54 @@ Codex가 플러그인 훅의 신뢰 여부를 물으면 내용을 검토하고 �
 - **업데이트:** `codex plugin marketplace upgrade willow` 실행 후 `codex plugin add study-coding-mode@willow`를 다시 실행하고 새 작업을 시작하세요. 훅이 변경되어 확인을 요청하면 다시 검토하세요.
 - **로컬 체크아웃으로 개발:** GitHub 주소 대신 `codex plugin marketplace add /absolute/path/to/skills`를 실행한 뒤 같은 설치 명령을 사용하세요. 이후 로컬 수정은 Codex의 `$plugin-creator`에 이 로컬 마켓플레이스의 플러그인 업데이트를 요청하세요. 업데이트 절차가 버전의 캐시 식별자를 갱신하고 패키지를 재설치합니다. 이후 새 작업을 시작하세요.
 - 현재 Codex 마켓플레이스에는 `study-coding-mode`, `command-code-delegate`, `ambitious-prompt`가 포함됩니다. `agent-handoff`는 아래의 기존 범용 스킬 설치 경로를 사용하세요. 원본 저장소에는 아직 Codex 플러그인 manifest가 없습니다.
+
+### Antigravity (App / IDE / CLI)
+
+현재 `ambitious-prompt`에 네이티브 Antigravity 플러그인 manifest(`.antigravity-plugin/plugin.json`)가 포함되어 있습니다.
+
+**Antigravity CLI(`agy`)**를 쓰면 GitHub 하위 경로 또는 로컬 체크아웃에서 바로 설치할 수 있으며, `~/.gemini/config/plugins/`에 설치된 플러그인은 Antigravity App과 Antigravity IDE에도 자동 동기화됩니다:
+
+```bash
+agy plugin install https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt
+```
+
+로컬 체크아웃에서 설치할 때(또는 대화형 `agy` 세션에서 `/plugin install /absolute/path/to/skills/plugins/ambitious-prompt`):
+
+```bash
+agy plugin install ./plugins/ambitious-prompt
+```
+
+`agy` CLI 없이 **Antigravity App / IDE**만 쓰는 경우에는 아래의 범용 Agent Skills CLI(`npx skills`)로 스킬을 설치하거나, `plugins/ambitious-prompt` 폴더를 `~/.gemini/config/plugins/ambitious-prompt`(전역) 또는 `<project>/.agents/plugins/ambitious-prompt`(워크스페이스)에 복사하면 됩니다.
+
+### Gemini CLI
+
+GitHub에서 개별 스킬을 바로 설치할 수 있습니다(기본값은 전역 `user` 범위 `~/.gemini/skills/`; 현재 프로젝트에만 설치하려면 `--scope workspace` 추가):
+
+```bash
+gemini skills install https://github.com/WillowRyu/skills.git --path plugins/ambitious-prompt/skills/ambitious-prompt
+```
+
+`ambitious-prompt`에는 `gemini-extension.json`도 포함되어 있으므로, 로컬 체크아웃에서 Gemini CLI 확장(extension)으로 설치하거나 링크할 수도 있습니다:
+
+```bash
+gemini extensions install ./plugins/ambitious-prompt
+# 로컬 수정 사항을 즉시 반영하려면 심볼릭 링크:
+gemini extensions link ./plugins/ambitious-prompt
+```
+
+대화형 세션에서는 `/skills list`로 인식을 확인하고, 로컬 수정 후 `/skills reload`로 다시 불러올 수 있습니다.
+
+### 그 외 코딩 에이전트 및 모델
+
+- **Agent Skills 표준을 지원하는 모든 코딩 에이전트**(Cursor, Windsurf, GitHub Copilot, OpenCode, Cline, Roo Code 및 Antigravity·Gemini CLI):
+  ```bash
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g
+  # 감지/설정된 모든 에이전트에 한 번에 설치:
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g -a '*'
+  ```
+  또는 `plugins/<name>/skills/<name>/` 폴더를 `~/.agents/skills/<name>/`(전역)이나 `<project>/.agents/skills/<name>/`(워크스페이스)에 직접 복사해도 됩니다.
+- **웹 채팅, API 및 기타 모든 LLM**(ChatGPT, Claude.ai, Gemini 웹, DeepSeek, 로컬 LLM 등):
+  [`ambitious-prompt`](plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md)처럼 스크립트·훅·호스트 전용 API가 없는 순수 지침 스킬은 별도 플러그인 로더 없이도 사용할 수 있습니다. `SKILL.md`의 상단 `---` YAML frontmatter 아래 본문을 시스템 프롬프트, 맞춤 지침(Custom Instructions), ChatGPT Custom GPT / 프로젝트, Claude 프로젝트, Gemini Gem에 붙여넣거나, 대화창에 바로 붙여넣은 뒤 작업·프롬프트 초안을 입력하면 됩니다. 로컬 저장소나 도구 접근이 없는 환경에서도 3단계 사다리와 `Needs`·`Judge`를 그대로 만들어 주므로, 고른 단계를 코딩 에이전트에 옮겨 실행할 수 있습니다.
 
 ## 플러그인
 
@@ -121,13 +169,26 @@ Codex: 위에서 마켓플레이스를 추가한 뒤 `codex plugin add command-c
 
 ### `ambitious-prompt`
 
-Claude Code:
-
-```
-/plugin install ambitious-prompt@willow
-```
-
-Codex: 위에서 마켓플레이스를 추가한 뒤 `codex plugin add ambitious-prompt@willow`로 설치하고, `$`를 입력해 `ambitious-prompt:ambitious-prompt`를 선택하세요.
+- **Claude Code:**
+  ```
+  /plugin install ambitious-prompt@willow
+  ```
+- **Codex:** 위에서 마켓플레이스를 추가한 뒤 `codex plugin add ambitious-prompt@willow`로 설치하고, `$`를 입력해 `ambitious-prompt:ambitious-prompt`를 선택하세요.
+- **Antigravity (App / IDE / CLI):**
+  ```bash
+  agy plugin install https://github.com/WillowRyu/skills/tree/main/plugins/ambitious-prompt
+  ```
+  또는 `plugins/ambitious-prompt`를 `~/.gemini/config/plugins/ambitious-prompt`(전역)나 `.agents/plugins/ambitious-prompt`(워크스페이스)에 복사하거나 `npx skills`로 설치하세요.
+- **Gemini CLI:**
+  ```bash
+  gemini skills install https://github.com/WillowRyu/skills.git --path plugins/ambitious-prompt/skills/ambitious-prompt
+  ```
+  로컬 체크아웃에서는 `gemini extensions install ./plugins/ambitious-prompt`(또는 `gemini extensions link ./plugins/ambitious-prompt`)도 지원합니다.
+- **그 외 코딩 에이전트 (Cursor, Windsurf, Copilot, OpenCode 등):**
+  ```bash
+  npx skills@latest add WillowRyu/skills --skill ambitious-prompt -g
+  ```
+- **그 외 모든 모델 (ChatGPT, Claude.ai, Gemini 웹, DeepSeek, 로컬 LLM, API):** [`plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md`](plugins/ambitious-prompt/skills/ambitious-prompt/SKILL.md)의 `---` frontmatter 아래 본문을 시스템 프롬프트·프로젝트/Gem 지침에 넣거나 대화창에 붙여넣고 이어서 작업 초안을 입력하세요.
 
 **작업을 시작하기 전에 요청의 야심 수준을 끌어올립니다.** 사람은 보통 "가능하다고 믿는 범위"에 맞춰 작업 단계를 추측해서 모델에게 넘깁니다. 이 스킬은 요청 뒤에 있는 실제 목표를 찾고, 가장 효과가 큰 축으로 요청을 다시 씁니다. Felix Rieseberg의 [How to be more ambitious](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/)를 기반으로 합니다.
 
@@ -139,7 +200,7 @@ Codex: 위에서 마켓플레이스를 추가한 뒤 `codex plugin add ambitious
 
 **사용 방법:**
 
-1. 시키려던 작업이나 프롬프트를 그대로 말합니다. 예: *"에이전트한테 '검색 엔드포인트 최적화해줘'라고 시키려는데, 이 프롬프트 개선해줘."* *"더 야심차게 해줘"*, *"이 프롬프트 개선해줘"*, *"더 큰 버전 말고 더 깊은 버전으로"* 같은 표현에 스킬이 동작합니다. Claude Code에서는 `/ambitious-prompt <작업>`으로 직접 호출할 수 있고, Codex에서는 `$`로 선택합니다.
+1. 시키려던 작업이나 프롬프트를 그대로 말합니다. 예: *"에이전트한테 '검색 엔드포인트 최적화해줘'라고 시키려는데, 이 프롬프트 개선해줘."* *"더 야심차게 해줘"*, *"이 프롬프트 개선해줘"*, *"더 큰 버전 말고 더 깊은 버전으로"* 같은 표현에 Claude Code, Codex, Antigravity, Gemini CLI 등 Agent Skills 지원 도구에서 스킬이 동작합니다. Claude Code와 Antigravity(App / CLI)에서는 `/ambitious-prompt <작업>`으로 직접 호출할 수 있고, Codex에서는 `$`로 선택합니다. 스킬 로더가 없는 웹 채팅·API에서는 `SKILL.md` 본문을 먼저 붙여넣고 초안을 이어서 입력하세요.
 2. 스킬이 추론한 목표, 추천 축, 3단계 프롬프트를 답합니다. 단계마다 완결된 프롬프트와 `Needs`(필요한 데이터·도구·권한), `Judge`(외부 검증 수단)가 붙습니다.
 3. 단계를 고릅니다. *"2단계로 실행해줘"*라고 하면 같은 세션에서 실행하고, 프롬프트를 복사해 새 세션이나 다른 에이전트에 붙여넣어도 됩니다. `<...>` 빈칸은 먼저 채우세요. 처음에 맥락(스택, 데이터 위치, 결과를 읽는 사람)을 많이 줄수록 빈칸이 줄어듭니다.
 
@@ -168,9 +229,11 @@ Codex: 위에서 마켓플레이스를 추가한 뒤 `codex plugin add ambitious
    mv plugins/<name>/skills/skill-name plugins/<name>/skills/<name>
    ```
 2. `plugins/<name>/skills/<name>/SKILL.md` 편집 — `name:`, `description:`(트리거 문구 포함) 설정 후 본문 작성.
-3. 템플릿에서 복사한 **두 manifest**를 편집:
+3. 템플릿에서 복사한 **manifest 파일들**을 편집:
    - `.claude-plugin/plugin.json`: `name`, `description`, `homepage`, `skills`(`["./skills/<name>"]`) 설정.
    - `.codex-plugin/plugin.json`: 이름과 버전을 동일하게 맞추고 메타데이터·`interface` 표시 정보를 설정. `skills`는 `"./skills/"`로 유지.
+   - `.antigravity-plugin/plugin.json`: 같은 `name`·`version`으로 맞추고 `displayName`, `description`, `suggestedPrompts`, `homepage` 설정(`skills/`는 자동 탐색).
+   - `gemini-extension.json`: 같은 `name`, `version`, `description` 설정(`skills/`는 자동 탐색).
 4. `.claude-plugin/marketplace.json`의 `plugins`에 등록:
    ```json
    { "name": "<name>", "description": "<one-line>", "category": "<category>", "source": "./plugins/<name>" }
@@ -192,10 +255,10 @@ Codex: 위에서 마켓플레이스를 추가한 뒤 `codex plugin add ambitious
 ## 개발 검증
 
 ```bash
-node --test tests/study-coding-mode.test.js
+node --test tests/*.test.js
 ```
 
-임시 프로젝트에서 실제 상태 파일 변경과 두 도구의 훅 입출력을 확인합니다. 플러그인 설치 후에는 별도 테스트 프로젝트에서 `on`, `senior`, `status`, 일반 후속 프롬프트, 컨텍스트 요약 후 후속 프롬프트, `off`도 확인하세요. `status`만으로 모드가 켜지지 않고, 스킬을 다시 읽어도 선택한 레벨이 유지되어야 합니다.
+플러그인 manifest 일관성·스키마 제약(Antigravity, Gemini CLI, `SKILL.md` frontmatter 한도 포함)과 임시 프로젝트에서의 `study-coding-mode` 상태 파일·훅 입출력을 함께 확인합니다. `agy` CLI가 설치되어 있다면 `.antigravity-plugin/plugin.json`이 있는 플러그인에 `agy plugin validate ./plugins/<name>`도 실행할 수 있습니다. `study-coding-mode` 설치 후에는 별도 테스트 프로젝트에서 `on`, `senior`, `status`, 일반 후속 프롬프트, 컨텍스트 요약 후 후속 프롬프트, `off`도 확인하세요. `status`만으로 모드가 켜지지 않고, 스킬을 다시 읽어도 선택한 레벨이 유지되어야 합니다.
 
 ## 라이선스
 
